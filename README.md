@@ -2,7 +2,7 @@
 
 A weather forecasting project for Dhaka, Bangladesh. The first goal is to predict the chance of rain in the next 6 hours from five years of hourly weather data.
 
-**Status:** data cleaning, exploratory analysis, simple baselines and the first two machine learning models are done. The final test on 2025 has not been run yet.
+**Status:** data cleaning, exploratory analysis, simple baselines and the first rain model are done. The chosen model, XGBoost, has passed its final test on 2025.
 
 ## Data
 
@@ -22,6 +22,7 @@ Hourly data from 1 January 2021 to 31 December 2025 (43,824 hours, none missing)
 2. `EDA.ipynb` explores distributions, correlations, daily and seasonal patterns, autocorrelation and rain frequency.
 3. `rain_baselines.ipynb` builds the rain target and scores two simple baselines.
 4. `rain_models.ipynb` trains logistic regression and XGBoost and compares them with the baselines.
+5. `final_test.ipynb` retrains the chosen model on 2021–2024 and tests it once on 2025.
 
 ## Main findings
 
@@ -30,19 +31,24 @@ Hourly data from 1 January 2021 to 31 December 2025 (43,824 hours, none missing)
 - **Rain has a short memory.** Recent rain helps predict the next few hours, but the effect fades quickly.
 - **Most rain is light.** 62% of rainy hours have less than 0.5 mm, but they bring only 14% of the total rain.
 
-## Results so far
+## Results
 
-Target: at least 1 mm of rain in total over the next 6 hours. Trained on 2021–2023 and scored on 2024. The year 2025 is kept for a final test.
+Target: at least 1 mm of rain in total over the next 6 hours.
 
-| Method | Brier score (lower is better) | PR-AUC (higher is better) |
-|---|---|---|
-| Constant (no skill) | 0.173 | 0.222 |
-| Persistence | 0.134 | 0.443 |
-| Seasonal average | 0.134 | 0.508 |
-| Logistic regression | 0.098 | 0.757 |
-| **XGBoost** | **0.094** | **0.773** |
+- **2024** was used to choose the model. Everything was trained on 2021–2023.
+- **2025** is the final test, scored once. Everything was retrained on 2021–2024 with the same settings.
 
-Both models also beat the baselines in the monsoon, the hardest season: from June to September the Brier score is 0.174 for XGBoost and 0.241 for the seasonal average.
+| Method | Brier 2024 | Brier 2025 | PR-AUC 2024 | PR-AUC 2025 |
+|---|---|---|---|---|
+| Constant (no skill) | 0.173 | 0.184 | 0.222 | 0.242 |
+| Persistence | 0.134 | 0.137 | 0.443 | 0.483 |
+| Seasonal average | 0.134 | 0.138 | 0.508 | 0.546 |
+| Logistic regression | 0.098 | 0.096 | 0.757 | 0.785 |
+| **XGBoost** | **0.094** | **0.092** | **0.773** | **0.803** |
+
+Lower is better for the Brier score, and higher is better for PR-AUC.
+
+On 2025, XGBoost removes about half of the no-skill error (50%, 95% range 44–57%). The monsoon is the hardest season: from June to September its Brier score is 0.170, against 0.251 for the seasonal average.
 
 ## Running it
 
@@ -60,7 +66,7 @@ Run `data_cleaning.ipynb` first. The other notebooks use the file it saves.
 - [x] Build the rain target (at least 1 mm in total over the next 6 hours)
 - [x] Build simple baselines: persistence and seasonal averages
 - [x] Train logistic regression and XGBoost, scored on a later year than they were trained on
-- [ ] Run the final test of the chosen model on 2025
+- [x] Run the final test of the chosen model on 2025
 - [ ] Compare the data with a Dhaka weather station
 - [ ] Add more locations in Dhaka
 
